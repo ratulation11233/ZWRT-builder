@@ -81,7 +81,10 @@ HAS_MT76_BOARD="false"
     echo "CONFIG_TARGET_PER_DEVICE_ROOTFS=y"
     for p in "${PROFILE_LIST[@]}"; do
       echo "CONFIG_TARGET_DEVICE_zte_zx279133_DEVICE_${p}=y"
-      if is_mt76_wifi_profile "$p"; then
+      if [ "$p" = "cmdc_hx5-fm1pro" ]; then
+        # HX5-only: remove onboard MT7915/MT7916/caldata but keep wpad/prplmesh for ZWRT Mesh.
+        echo "CONFIG_TARGET_DEVICE_PACKAGES_zte_zx279133_DEVICE_${p}=\"-kmod-mt7915e -kmod-mt7916-firmware -zte-wlan-caldata\""
+      elif is_mt76_wifi_profile "$p"; then
         HAS_MT76_BOARD="true"
         if [ "$WIFI" = "mt76" ]; then
           echo "CONFIG_TARGET_DEVICE_PACKAGES_zte_zx279133_DEVICE_${p}=\"${MT76_PKGS}\""
@@ -134,6 +137,24 @@ HAS_MT76_BOARD="false"
     echo "CONFIG_IB=y"
   fi
 } > "$OUT_FILE"
+
+  if printf '%s\n' "${PROFILE_LIST[@]}" | grep -Fxq cmdc_hx5-fm1pro && [ -n "${ZWRT_DIR:-}" ]; then
+    mkdir -p "$ZWRT_DIR/files/etc/uci-defaults"
+    cat > "$ZWRT_DIR/files/etc/uci-defaults/99-hx5-defaults" <<'HX5EOF'
+#!/bin/sh
+# HX5-only defaults: onboard Wi-Fi support is not used, UPnP service removed,
+# and the ZWRT Mesh/EasyMesh controller stays available but disabled until enabled in LuCI.
+rm -f /etc/config/wireless
+rm -f /etc/config/upnpd
+rm -f /etc/config/upnp
+if uci -q get zmesh.global >/dev/null 2>&1; then
+    uci -q set zmesh.global.enabled='0'
+    uci -q commit zmesh
+fi
+exit 0
+HX5EOF
+    chmod 0755 "$ZWRT_DIR/files/etc/uci-defaults/99-hx5-defaults"
+  fi
 
 echo "=== Generated effective .config ($OUT_FILE) ==="
 grep -E '^(CONFIG_|# CONFIG_[^ ]+ is not set)' "$OUT_FILE"
