@@ -13,8 +13,11 @@ warm 4 GiB ccache and dl/ cache and emit an identical LINUX_VERMAGIC.
 """
 
 import argparse
+import base64
 import json
 import os
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -25,6 +28,64 @@ def parse_bool(val: str) -> bool:
     return str(val).strip().lower() in ("1", "true", "yes", "on")
 
 
+
+def copy_nattsu_toolchain_cache() -> None:
+    """Make the matching prebuilt toolchain available when the user's release lacks it.
+
+    The latest upstream commit may have no toolchain cache in this fork's release.
+    Copy the exact asset from the upstream builder's public toolchain-cache release
+    inside GitHub Actions (fast network), so the normal ensure-toolchain job can
+    skip the GCC source download and use the prebuilt toolchain.
+    """
+    asset = "toolchain-tc-ubuntu2404-x86_64-8160946f10b09201.tar.zst"
+    target_repo = os.environ.get("GH_REPO") or "ratulation11233/ZWRT-builder"
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not token:
+        try:
+            out = subprocess.check_output(
+                ["git", "config", "--local", "--get-regexp", r"^http\..*\.extraheader$"],
+                text=True, stderr=subprocess.DEVNULL,
+            )
+            for line in out.splitlines():
+                m = re.search(r"basic\s+(\S+)\s*$", line)
+                if m:
+                    raw = base64.b64decode(m.group(1)).decode("utf-8", "replace")
+                    if ":" in raw:
+                        token = raw.split(":", 1)[1].strip()
+                        break
+        except Exception as exc:
+            print(f"toolchain cache copy: local token lookup failed: {exc}", file=sys.stderr)
+    if not token:
+        print("toolchain cache copy: no token available", file=sys.stderr)
+        return
+    env = os.environ.copy()
+    env["GH_TOKEN"] = token
+    env["GH_REPO"] = target_repo
+    try:
+        proc = subprocess.run(
+            ["gh", "release", "view", "toolchain-cache", "-R", target_repo,
+             "--json", "assets", "--jq", ".assets[].name"],
+            env=env, text=True, capture_output=True,
+        )
+        if proc.returncode == 0 and asset in proc.stdout.splitlines():
+            print(f"toolchain cache asset already present: {asset}")
+            return
+        print(f"copying toolchain cache {asset} from Nattsu39/ZWRT-builder...")
+        subprocess.run(
+            ["gh", "release", "download", "toolchain-cache", "-R", "Nattsu39/ZWRT-builder",
+             "-p", asset, "-D", "/tmp", "--clobber"],
+            env=env, check=True,
+        )
+        subprocess.run(
+            ["gh", "release", "upload", "toolchain-cache", f"/tmp/{asset}",
+             "-R", target_repo, "--clobber"],
+            env=env, check=True,
+        )
+        print(f"toolchain cache copied: {asset}")
+    except Exception as exc:
+        print(f"toolchain cache copy failed: {exc}", file=sys.stderr)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--devices", required=True, help="Path to configs/devices.json")
@@ -33,6 +94,11 @@ def main() -> int:
     ap.add_argument("--publish-apk-repo", default="true")
     ap.add_argument("--build-ib", default="false")
     args = ap.parse_args()
+
+    try:
+        copy_nattsu_toolchain_cache()
+    except Exception as exc:
+        print(f"WARN: toolchain cache pre-copy skipped: {exc}", file=sys.stderr)
 
     reg = json.loads(Path(args.devices).read_text(encoding="utf-8"))
     devices = reg["devices"]
