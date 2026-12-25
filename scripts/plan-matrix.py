@@ -158,7 +158,7 @@ def main() -> int:
     elif target == "pon-nowifi":
         add_job(
             job_id="pon-nowifi",
-            label=f"PON ONUs without Wi-Fi ({len(pon_nowifi)} boards, incl. F7005MV3)",
+            label=("HX5-FM1Pro only (onboard Wi-Fi removed; ZWRT Mesh controller retained/off by default)" if pon_nowifi == ["cmdc_hx5-fm1pro"] else f"PON ONUs without Wi-Fi ({len(pon_nowifi)} boards, incl. F7005MV3)"),
             mode="multi",
             profiles=pon_nowifi,
             wifi="none",
