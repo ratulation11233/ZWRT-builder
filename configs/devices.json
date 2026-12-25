@@ -42,6 +42,16 @@
       "note": "维护者无此真机，未实测（zxboot 32M FIT 多 SOFT VID 节点 + 211M UBI）"
     },
     {
+      "slug": "cmdc_hx5-fm1pro",
+      "name": "CMDC HX5-FM1Pro (ZX279132, no Wi-Fi)",
+      "category": "pon-nowifi",
+      "group": "pon-nowifi",
+      "wifi": false,
+      "has_sysupgrade": true,
+      "tested_by_maintainer": false,
+      "note": "Syzygy M6.19-OPEN / prod-single-104; 3M u-boot + 12M kernel + 104M rootfs + 125M rootfs_data; 10G-EPON / XG-PON"
+    },
+    {
       "slug": "skyworth_sk-d840n",
       "name": "Skyworth SK-D840N (中国移动无 Wi-Fi)",
       "category": "pon-nowifi",
