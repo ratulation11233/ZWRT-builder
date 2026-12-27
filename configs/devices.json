@@ -45,7 +45,7 @@
       "slug": "cmdc_hx5-fm1pro",
       "name": "CMDC HX5-FM1Pro (no onboard Wi-Fi; Mesh controller optional)",
       "category": "pon-nowifi",
-      "group": "pon-nowifi",
+      "group": "pon-nowifi-hold",
       "wifi": false,
       "has_sysupgrade": true,
       "tested_by_maintainer": false,
@@ -103,13 +103,13 @@
     },
     {
       "slug": "zte_g7615",
-      "name": "ZTE ZXHN G7615 (ZX279132)",
-      "category": "pon-wifi",
-      "group": "pon-wifi",
-      "wifi": true,
+      "name": "ZTE ZXHN G7615 (no onboard Wi-Fi; Mesh controller optional)",
+      "category": "pon-nowifi",
+      "group": "pon-nowifi",
+      "wifi": false,
       "has_sysupgrade": true,
       "tested_by_maintainer": false,
-      "note": "维护者无此真机，未实测（ZX279132 四核，Syzygy U-Boot 12M 64-bit FIT + 双 UBI 持久化，MT7916 Wi-Fi 6 开源 mt76 + EasyMesh）"
+      "note": "G7615 V1 (ZX279132); Syzygy M6.19-OPEN / prod-single-104; 3M u-boot + 12M kernel + 104M rootfs + 125M rootfs_data; onboard Wi-Fi removed; ZWRT Mesh controller retained/off by default"
     },
     {
       "slug": "zte_g7615av5",
