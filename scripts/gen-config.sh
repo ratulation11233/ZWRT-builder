@@ -139,21 +139,17 @@ HAS_MT76_BOARD="false"
 } > "$OUT_FILE"
 
   if printf '%s\n' "${PROFILE_LIST[@]}" | grep -Fxq cmdc_hx5-fm1pro && [ -n "${ZWRT_DIR:-}" ]; then
-    # HX5-only: upstream zx279133 target.mk puts WireGuard in DEFAULT_PACKAGES.
+    # HX5-only: upstream zx279133 target.tk puts WireGuard in DEFAULT_PACKAGES.
     # CONFIG_PACKAGE_...=n does not remove those target defaults, so strip them
     # before make defconfig/image generation.
     TARGET_MK="$ZWRT_DIR/target/linux/zte/zx279133/target.mk"
     if [ -f "$TARGET_MK" ]; then
-      sed -i -E '/^[[:space:]]*(wireguard-tools|luci-proto-wireguard)[[:space:]]*\\$/d' "$TARGET_MK"
-      if grep -qE 'kmod-wireguard|wireguard-tools|luci-proto-wireguard' "$TARGET_MK"; then
+      sed -i -E '/^[[:space:]]*(kmod-wireguard|wireguard-tools|luci-proto-wireguard)[[:space:]]*\\$/d' "$TARGET_MK"
+      if grep -qE 'wireguard-tools|luci-proto-wireguard' "$TARGET_MK"; then
         echo "ERROR: WireGuard target defaults still present" >&2
         exit 1
       fi
-      if ! grep -q 'kmod-wireguard' "$TARGET_MK"; then
-        echo "ERROR: kmod-wireguard target default unexpectedly missing" >&2
-        exit 1
-      fi
-      echo "HX5: removed WireGuard management/tools target defaults; kept kmod-wireguard."
+      echo "HX5: removed WireGuard target default packages."
     fi
     mkdir -p "$ZWRT_DIR/files/etc/uci-defaults"
     cat > "$ZWRT_DIR/files/etc/uci-defaults/99-hx5-defaults" <<'HX5EOF'
