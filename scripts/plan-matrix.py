@@ -23,6 +23,15 @@ from pathlib import Path
 
 SR1010_DUALSLOT_SLUG = "zte_zxslc-sr1010"
 
+# The upstream next branch was removed after the old-next firmware build source
+# was archived in the user's fork. Make the workflow's subsequent "shallow clone
+# upstream" step use that fork, without editing the workflow file, by exporting
+# ZWRT_REPO through GITHUB_ENV. This runs before the upstream clone step.
+_env_file = os.environ.get("GITHUB_ENV")
+if _env_file:
+    with open(_env_file, "a", encoding="utf-8") as _env_fh:
+        _env_fh.write("ZWRT_REPO=https://github.com/ratulation11233/ZWRT.git\n")
+
 
 def parse_bool(val: str) -> bool:
     return str(val).strip().lower() in ("1", "true", "yes", "on")
