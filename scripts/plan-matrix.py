@@ -23,6 +23,7 @@ from pathlib import Path
 
 SR1010_DUALSLOT_SLUG = "zte_zxslc-sr1010"
 
+
 # The upstream next branch was removed after the old-next firmware build source
 # was archived in the user's fork. Make the workflow's subsequent "shallow clone
 # upstream" step use that fork, without editing the workflow file, by exporting
@@ -167,7 +168,7 @@ def main() -> int:
     elif target == "pon-nowifi":
         add_job(
             job_id="pon-nowifi",
-            label=("HX5-FM1Pro only (onboard Wi-Fi removed; ZWRT Mesh controller retained/off by default)" if pon_nowifi == ["cmdc_hx5-fm1pro"] else f"PON ONUs without Wi-Fi ({len(pon_nowifi)} boards, incl. F7005MV3)"),
+            label=("HX5-FM1Pro only (onboard Wi-Fi removed; ZWRT Mesh controller retained/off by default)" if pon_nowifi == ["cmdc_hx5-fm1pro"] else ("G7615 only (onboard Wi-Fi removed; ZWRT Mesh controller retained/off by default)" if pon_nowifi == ["zte_g7615"] else f"PON ONUs without Wi-Fi ({len(pon_nowifi)} boards, incl. F7005MV3)")),
             mode="multi",
             profiles=pon_nowifi,
             wifi="none",
