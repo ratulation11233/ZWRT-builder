@@ -29,5 +29,7 @@ fi
 
 if [ -n "${GITHUB_ENV:-}" ]; then
   echo "USE_DOCKER=${USE_DOCKER}" >> "$GITHUB_ENV"
+  # Old next was archived in the user's fork after upstream removed it.
+  echo "ZWRT_REPO=https://github.com/ratulation11233/ZWRT.git" >> "$GITHUB_ENV"
 fi
 echo "USE_DOCKER=${USE_DOCKER}"
