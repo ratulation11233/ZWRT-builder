@@ -81,8 +81,8 @@ HAS_MT76_BOARD="false"
     echo "CONFIG_TARGET_PER_DEVICE_ROOTFS=y"
     for p in "${PROFILE_LIST[@]}"; do
       echo "CONFIG_TARGET_DEVICE_zte_zx279133_DEVICE_${p}=y"
-      if [ "$p" = "cmdc_hx5-fm1pro" ]; then
-        # HX5-only: remove onboard MT7915/MT7916/caldata but keep wpad/prplmesh for ZWRT Mesh.
+      if [ "$p" = "cmdc_hx5-fm1pro" ] || [ "$p" = "zte_g7615" ]; then
+        # HX5/G7615-only: remove onboard MT7915/MT7916/caldata but keep wpad/prplmesh for ZWRT Mesh.
         echo "CONFIG_TARGET_DEVICE_PACKAGES_zte_zx279133_DEVICE_${p}=\"-kmod-mt7915e -kmod-mt7916-firmware -zte-wlan-caldata\""
       elif is_mt76_wifi_profile "$p"; then
         HAS_MT76_BOARD="true"
@@ -156,6 +156,26 @@ fi
 exit 0
 HX5EOF
     chmod 0755 "$ZWRT_DIR/files/etc/uci-defaults/99-hx5-defaults"
+  fi
+
+  if printf '%s\n' "${PROFILE_LIST[@]}" | grep -Fxq zte_g7615 && [ -n "${ZWRT_DIR:-}" ]; then
+    mkdir -p "$ZWRT_DIR/files/etc/uci-defaults"
+    cat > "$ZWRT_DIR/files/etc/uci-defaults/99-g7615-defaults" <<'G7615EOF'
+#!/bin/sh
+# G7615-only defaults: onboard Wi-Fi support is not used, UPnP service removed,
+# and the ZWRT Mesh/EasyMesh controller stays available but disabled until enabled in LuCI.
+rm -f /etc/config/wireless
+rm -f /etc/config/upnpd
+rm -f /etc/config/upnp
+# WireGuard packages stay installed by user decision; do not create a default tunnel.
+rm -f /etc/config/wireguard
+if uci -q get zmesh.global >/dev/null 2>&1; then
+    uci -q set zmesh.global.enabled='0'
+    uci -q commit zmesh
+fi
+exit 0
+G7615EOF
+    chmod 0755 "$ZWRT_DIR/files/etc/uci-defaults/99-g7615-defaults"
   fi
 
 echo "=== Generated effective .config ($OUT_FILE) ==="
